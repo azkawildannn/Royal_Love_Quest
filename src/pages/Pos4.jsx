@@ -21,42 +21,44 @@ export default function Pos4(){
   }
   return (
     <TransitionWrapper>
-      <AnimatedBackground src="/background/pos4-moon-garden.png">
-        <div className="panel" style={{position:'relative',zIndex:3}}>
-          <motion.div className="card glass" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8}}>
-            <div className="title" style={{fontSize:28,color:'var(--gold)'}}>Moonlight Garden</div>
-            <div>Jawab dua pertanyaan hati di bawah rembulan.</div>
-          </motion.div>
-          <motion.div className="card glass" style={{marginTop:16}} initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.2}}>
-            <div className="field">
-              <div className="label">Hal kecil apa yang paling kamu suka dariku?</div>
-              <textarea className="input" rows={3} value={hearts.q1} onChange={e=>setHearts(h=>({...h,q1:e.target.value}))} />
-            </div>
-            <div className="field">
-              <div className="label">Tulis 3 momen atau harapan manis kita.</div>
-              <textarea className="input" rows={4} value={hearts.q2} onChange={e=>setHearts(h=>({...h,q2:e.target.value}))} />
-            </div>
-            <motion.button 
-              className="btn" 
-              onClick={submit}
-              whileHover={{scale:1.05}}
-              whileTap={{scale:0.95}}
-            >
-              Kirim
-            </motion.button>
-            {!sent && ((hearts.q1||'').trim()==='' || (hearts.q2||'').trim()==='') && (
-              <div style={{marginTop:12,opacity:.85}}>Isi kedua jawaban terlebih dahulu.</div>
-            )}
-          </motion.div>
-          <RoyalModal open={sent} title="Putri Elisiana" onClose={()=>setSent(false)}
-            actions={
-              <>
-                <button className="btn secondary" onClick={()=>setSent(false)}>Nanti dulu</button>
-                <button className="btn" onClick={()=>navigate('/map')}>Lanjut ke peta</button>
-              </>
-            }>
-            <div className="cinemaLine">Terima kasih. Jawabanmu manis. Siap ke lokasi berikutnya?</div>
-          </RoyalModal>
+      <AnimatedBackground src="/optimized/background/pos4-moon-garden.webp">
+        <div className="center" style={{height:'100%',position:'relative',zIndex:3,padding:'clamp(16px,4vw,24px)'}}>
+          <div className="panel" style={{width:'100%'}}>
+            <motion.div className="card glass" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8}}>
+              <div className="title" style={{fontSize:28,color:'var(--gold)'}}>Moonlight Garden</div>
+              <div>Jawab dua pertanyaan hati di bawah rembulan.</div>
+            </motion.div>
+            <motion.div className="card glass" style={{marginTop:16}} initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.2}}>
+              <div className="field">
+                <div className="label">Hal kecil apa yang paling kamu suka dariku?</div>
+                <textarea className="input" rows={3} value={hearts.q1} onChange={e=>setHearts(h=>({...h,q1:e.target.value}))} />
+              </div>
+              <div className="field">
+                <div className="label">Tulis 3 momen atau harapan manis kita.</div>
+                <textarea className="input" rows={4} value={hearts.q2} onChange={e=>setHearts(h=>({...h,q2:e.target.value}))} />
+              </div>
+              <motion.button 
+                className="btn" 
+                onClick={submit}
+                whileHover={{scale:1.05}}
+                whileTap={{scale:0.95}}
+              >
+                Kirim
+              </motion.button>
+              {!sent && ((hearts.q1||'').trim()==='' || (hearts.q2||'').trim()==='') && (
+                <div style={{marginTop:12,opacity:.85}}>Isi kedua jawaban terlebih dahulu.</div>
+              )}
+            </motion.div>
+            <RoyalModal open={sent} title="Putri Elisiana" onClose={()=>setSent(false)}
+              actions={
+                <>
+                  <button className="btn secondary" onClick={()=>setSent(false)}>Nanti dulu</button>
+                  <button className="btn" onClick={()=>{navigate('/map');window.location.reload()}}>Lanjut ke peta</button>
+                </>
+              }>
+              <div className="cinemaLine">Terima kasih. Jawabanmu manis. Siap ke lokasi berikutnya?</div>
+            </RoyalModal>
+          </div>
         </div>
       </AnimatedBackground>
     </TransitionWrapper>

@@ -62,12 +62,21 @@ export default function FinalGate(){
       return ''
     }
     ;(async()=>{
-      const chest=await trySources(['/images/chest-closed.png','/images/chest-closed.jpg'])
-      const scroll='/images/scroll.png?v=20251116'
+      const chest=await trySources(['/optimized/images/chest-closed.webp','/images/chest-closed.png'])
+      const scroll='/optimized/images/scroll-optimized.webp?v=20251116'
       setAssets({chest,scroll})
     })()
   },[])
-  const startReveal=()=>{setStage('open');setParallax(-3)}
+  const startReveal=()=>{
+    // Animasi peti membuka dengan delay
+    setTimeout(()=>{
+      setStage('reveal')
+    },300)
+    setTimeout(()=>{
+      setStage('open')
+      setParallax(-3)
+    },1200)
+  }
   const openChest=()=>{setStage('open')}
   const [sendingLocation,setSendingLocation]=useState(false)
   
@@ -127,7 +136,7 @@ export default function FinalGate(){
   }
   return (
     <TransitionWrapper>
-      <AnimatedBackground src="/background/reward-castle.png">
+      <AnimatedBackground src="/optimized/background/reward-castle.webp">
         <div className="center" style={{height:'100%',position:'relative',zIndex:3}}>
           <motion.div className="card glass finalCard" initial={{opacity:0,y:20}} animate={{opacity:1,y:parallax}} transition={{duration:.8}} style={{textAlign:'center'}}>
             {stage==='pin' && (
@@ -150,34 +159,91 @@ export default function FinalGate(){
             )}
             {stage!=='pin' && (
               <>
-                {stage==='intro' && (
+                {(stage==='intro' || stage==='reveal') && (
                   <>
                     <div style={{display:'flex',justifyContent:'center',marginTop:12}}>
                       {assets.chest && (
-                        <motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:.8}}>
+                        <motion.div 
+                          initial={{opacity:0,y:10}} 
+                          animate={{
+                            opacity: stage==='reveal' ? 0 : 1,
+                            y: stage==='reveal' ? -20 : 0,
+                            scale: stage==='reveal' ? 1.1 : 1
+                          }} 
+                          transition={{duration:.8,ease:'easeOut'}}
+                        >
                           <CutoutImage src={assets.chest} style={{width:'clamp(160px,28vw,220px)',filter:'drop-shadow(0 8px 20px rgba(0,0,0,.45))'}} />
                         </motion.div>
                       )}
                     </div>
-                    <div style={{display:'flex',justifyContent:'center'}}>
-                      <motion.button className="btn" whileTap={{scale:.98}} onClick={startReveal} style={{marginTop:12}}>Buka Peti Harta Kerajaan</motion.button>
-                    </div>
+                    {stage==='intro' && (
+                      <div style={{display:'flex',justifyContent:'center'}}>
+                        <motion.button 
+                          className="btn" 
+                          whileHover={{scale:1.05}}
+                          whileTap={{scale:.98}} 
+                          onClick={startReveal} 
+                          style={{marginTop:12}}
+                        >
+                          Buka Peti Harta Kerajaan
+                        </motion.button>
+                      </div>
+                    )}
+                    {stage==='reveal' && (
+                      <motion.div 
+                        initial={{opacity:0,scale:0.8}} 
+                        animate={{opacity:1,scale:1}} 
+                        transition={{duration:0.6,ease:'easeOut'}}
+                        style={{marginTop:16,textAlign:'center'}}
+                      >
+                        <motion.div
+                          animate={{
+                            scale:[1,1.2,1],
+                            rotate:[0,5,-5,0]
+                          }}
+                          transition={{
+                            duration:0.8,
+                            repeat:Infinity,
+                            ease:'easeInOut'
+                          }}
+                          style={{fontSize:'clamp(32px,8vw,48px)'}}
+                        >
+                          ✨
+                        </motion.div>
+                        <div style={{color:'var(--gold)',fontSize:'clamp(14px,3.5vw,16px)',marginTop:8}}>
+                          Peti terbuka...
+                        </div>
+                      </motion.div>
+                    )}
                   </>
                 )}
-                <div style={{position:'relative',marginTop:12,height: stage==='reveal'? 'clamp(36px,12vw,46px)' : '0px',display:'flex',alignItems:'center',justifyContent:'center'}}>
-                  {stage==='reveal' && (
-                    <motion.div initial={{opacity:0,y:40,scale:.96}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.9}} style={{position:'relative',zIndex:1}}>
-                      <div style={{position:'absolute',inset:0,filter:'blur(5px)',background:'radial-gradient(circle at 50% 60%, rgba(246,196,83,.18), transparent 74%)'}} />
-                    </motion.div>
-                  )}
-                </div>
                 {stage==='open' && (
-                  <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:1}} style={{marginTop:0}}>
+                  <motion.div 
+                    initial={{opacity:0}} 
+                    animate={{opacity:1}} 
+                    transition={{duration:0.8,ease:'easeOut'}} 
+                    style={{marginTop:0}}
+                  >
                     <div style={{position:'relative',display:'flex',justifyContent:'center',alignItems:'center',zIndex:2}}>
-                      <motion.div className="scrollWrap" initial={{opacity:0,y:30,scale:.94}} animate={{opacity:1,y:-10,scale:1}} transition={{duration:1.2}} style={{position:'relative'}}>
-                        <div className="scrollGlowRoot">
-                          <div className="scrollGlow" />
-                        </div>
+                      <motion.div 
+                        className="scrollWrap" 
+                        initial={{opacity:0,y:50,scale:0.85,rotateX:15}} 
+                        animate={{
+                          opacity:1,
+                          y:-10,
+                          scale:1,
+                          rotateX:0
+                        }} 
+                        transition={{
+                          duration:1.2,
+                          ease:[0.34, 1.56, 0.64, 1],
+                          opacity:{duration:0.8},
+                          y:{duration:1.2,ease:'easeOut'},
+                          scale:{duration:1,ease:'easeOut'},
+                          rotateX:{duration:1,ease:'easeOut'}
+                        }}
+                        style={{position:'relative',transformStyle:'preserve-3d',perspective:1000}}
+                      >
                         {assets.scroll && (
                           <CutoutImage src={assets.scroll} className="scrollImg" style={{width:'100%'}} />
                         )}
@@ -185,15 +251,35 @@ export default function FinalGate(){
                       
                       </div>
                     
-                    <div style={{display:'flex',justifyContent:'center'}}>
+                    <motion.div 
+                      style={{display:'flex',justifyContent:'center'}}
+                      initial={{opacity:0,y:10}}
+                      animate={{opacity:1,y:0}}
+                      transition={{delay:1.5,duration:0.6}}
+                    >
                       {!noticeConfirmed ? (
-                        <motion.button className="btn" whileTap={{scale:.98}} onClick={()=>setGiftNotice(true)} style={{marginTop:12}}>Lanjutkan</motion.button>
+                        <motion.button 
+                          className="btn" 
+                          whileHover={{scale:1.05}}
+                          whileTap={{scale:.98}} 
+                          onClick={()=>setGiftNotice(true)} 
+                          style={{marginTop:12}}
+                        >
+                          Lanjutkan
+                        </motion.button>
                       ) : (
-                        <motion.button className="btn" whileTap={{scale:.98}} onClick={sendLocation} disabled={sendingLocation} style={{marginTop:12}}>
+                        <motion.button 
+                          className="btn" 
+                          whileHover={{scale:1.05}}
+                          whileTap={{scale:.98}} 
+                          onClick={sendLocation} 
+                          disabled={sendingLocation} 
+                          style={{marginTop:12}}
+                        >
                           {sendingLocation ? '📍 Mengirim...' : 'Kirim Lokasi untuk Pengantaran Hadiah'}
                         </motion.button>
                       )}
-                    </div>
+                    </motion.div>
                     <RoyalModal open={giftNotice} title="Pemberitahuan" onClose={()=>{setGiftNotice(false);setNoticeConfirmed(true)}}
                       actions={<button className="btn" onClick={()=>{setGiftNotice(false);setNoticeConfirmed(true);sendLocation()}}>Kirim Lokasi untuk Pengantaran Hadiah</button>}>
                       “Putri, ada hadiah terakhir dari sang Kesatria.”<br/>“Hadiah akan diantar oleh utusan kerajaan.”

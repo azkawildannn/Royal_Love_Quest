@@ -19,7 +19,7 @@ export default function Opening(){
   
   return (
     <TransitionWrapper>
-      <AnimatedBackground src="/background/opening-castle.png">
+      <AnimatedBackground src="/optimized/background/opening-castle.webp">
         <div className="center" style={{height:'100%',flexDirection:'column',gap:16,position:'relative',zIndex:20}}>
           <motion.h1 
             className="title" 

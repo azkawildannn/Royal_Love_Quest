@@ -3,8 +3,8 @@ import { motion } from 'framer-motion'
 
 function preloadCandidates(){
   const urls=[
-    '/images/memory1.jpg','/images/memory2.jpg','/images/memory3.jpg',
-    '/images/memory4.jpg','/images/memory5.jpg','/images/memory6.jpg'
+    '/optimized/images/memory1.webp','/optimized/images/memory2.webp','/optimized/images/memory3.webp',
+    '/optimized/images/memory4.webp','/optimized/images/memory5.webp','/optimized/images/memory6.webp'
   ]
   return Promise.resolve(urls)
 }

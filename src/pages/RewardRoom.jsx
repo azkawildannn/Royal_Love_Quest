@@ -21,7 +21,7 @@ export default function RewardRoom(){
   }
   return (
     <TransitionWrapper>
-      <AnimatedBackground src="/background/reward-castle.png">
+      <AnimatedBackground src="/optimized/background/reward-castle.webp">
         <div className="panel" style={{position:'relative',zIndex:3}}>
           <div className="card glass">
             <div className="title" style={{fontSize:30,color:'var(--gold)'}}>Royal Treasure of the Knight</div>

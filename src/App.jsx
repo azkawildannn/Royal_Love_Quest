@@ -15,8 +15,8 @@ import LoadingOverlay from './components/LoadingOverlay.jsx'
 function RouterView(){
   const location = useLocation()
   return (
-    <div className="viewport">
-      <AnimatePresence mode="wait">
+    <div className="viewport" style={{background:'#0d0f1a'}}>
+      <AnimatePresence mode="sync">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Opening />} />
           <Route path="/map" element={<MapPage />} />

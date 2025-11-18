@@ -1,16 +1,33 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 
-export default function PuzzleEngine({src='/images/puzzle.png', size=3, onComplete}){
+export default function PuzzleEngine({src='/optimized/images/puzzle.webp', size=3, onComplete}){
   const tiles=useMemo(()=>Array.from({length:size*size},(_,i)=>i),[size])
   const [order,setOrder]=useState(()=>shuffle(tiles))
   const [sel,setSel]=useState(null)
   const [imgSrc,setImgSrc]=useState(src)
   const [bw,setBw]=useState(null)
+  const [swapping,setSwapping]=useState(false)
+  const [solved,setSolved]=useState(false)
+  const [particles,setParticles]=useState([])
+  
   useEffect(()=>{
-    const solved=order.every((v,i)=>v===i)
-    if(solved){onComplete&&onComplete()}
-  },[order,onComplete])
+    const isSolved=order.every((v,i)=>v===i)
+    if(isSolved && !solved){
+      setSolved(true)
+      // Create celebration particles
+      const newParticles = Array.from({length:20},(_,i)=>({
+        id:Date.now()+i,
+        x:Math.random()*100,
+        y:Math.random()*100,
+        delay:Math.random()*0.3
+      }))
+      setParticles(newParticles)
+      setTimeout(()=>{
+        onComplete&&onComplete()
+      },800)
+    }
+  },[order,onComplete,solved])
   useEffect(()=>{
     const test=new Image()
     test.onload=()=>setImgSrc(src)
@@ -37,52 +54,148 @@ export default function PuzzleEngine({src='/images/puzzle.png', size=3, onComple
     return()=>window.removeEventListener('resize',calc)
   },[size])
   const click=(i)=>{
-    if(sel===null){setSel(i)}else{const o=[...order];const a=sel;const b=i;[o[a],o[b]]=[o[b],o[a]];setOrder(o);setSel(null)}
+    if(swapping) return
+    if(sel===null){
+      setSel(i)
+    }else{
+      setSwapping(true)
+      const o=[...order]
+      const a=sel
+      const b=i
+      ;[o[a],o[b]]=[o[b],o[a]]
+      setOrder(o)
+      setSel(null)
+      setTimeout(()=>setSwapping(false),400)
+    }
   }
   return (
-    <div className="card glass" style={{userSelect:'none'}}>
-      <div className="grid" style={{gridTemplateColumns:`repeat(${size},1fr)`,gap:12,width:bw??undefined,maxWidth:'min(84vw, 560px)',margin:'0 auto'}}>
+    <div className="card glass" style={{userSelect:'none',position:'relative',overflow:'visible'}}>
+      {/* Success particles */}
+      <AnimatePresence>
+        {solved && particles.map(p=>(
+          <motion.div
+            key={p.id}
+            initial={{opacity:0,scale:0,x:`${p.x}%`,y:`${p.y}%`}}
+            animate={{
+              opacity:[0,1,0],
+              scale:[0,1.5,0],
+              y:[`${p.y}%`,`${p.y-30}%`]
+            }}
+            exit={{opacity:0}}
+            transition={{
+              duration:1.5,
+              delay:p.delay,
+              ease:'easeOut'
+            }}
+            style={{
+              position:'absolute',
+              fontSize:'20px',
+              pointerEvents:'none',
+              zIndex:10
+            }}
+          >
+            {['✨','💖','⭐','🌟'][Math.floor(Math.random()*4)]}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      
+      <motion.div 
+        className="grid" 
+        style={{
+          gridTemplateColumns:`repeat(${size},1fr)`,
+          gap:12,
+          width:bw??undefined,
+          maxWidth:'min(84vw, 560px)',
+          margin:'0 auto'
+        }}
+        animate={solved?{
+          scale:[1,1.02,1],
+          rotateZ:[0,1,-1,0]
+        }:{}}
+        transition={{
+          duration:0.6,
+          ease:'easeInOut'
+        }}
+      >
         {order.map((v,i)=>{
-          const x=(v%size)*(100/size)
-          const y=(Math.floor(v/size))*(100/size)
+          const x=(v%size)*(100/(size-1))
+          const y=(Math.floor(v/size))*(100/(size-1))
           return (
             <motion.div 
-              key={i} 
+              key={`${i}-${v}`}
+              layout
+              layoutId={`tile-${v}`}
               onClick={()=>click(i)} 
               className="memCard" 
-              initial={{opacity:0,scale:0.8}}
               animate={{
-                opacity:1,
-                scale:1,
-                backgroundImage:`url(${imgSrc})`,
-                backgroundSize:`${size*100}% ${size*100}%`,
-                backgroundPosition:`${x}% ${y}%`
+                scale:solved?1.05:1
               }}
               transition={{
-                opacity:{duration:0.3},
-                scale:{duration:0.3},
-                backgroundPosition:{duration:0.5,ease:[0.34, 1.56, 0.64, 1]},
-                backgroundSize:{duration:0.5,ease:[0.34, 1.56, 0.64, 1]}
+                layout:{duration:0.3,type:'spring',stiffness:350,damping:30},
+                scale:{duration:0.3}
               }}
-              whileHover={{scale:1.05,boxShadow:'0 8px 24px rgba(246,196,83,0.4)'}}
-              whileTap={{scale:0.95}}
+              whileHover={!solved?{
+                scale:1.05,
+                y:-4,
+                boxShadow:'0 8px 24px rgba(246,196,83,0.4)'
+              }:{}}
+              whileTap={!solved?{scale:0.98}:{}}
               style={{
-                border: i===sel?`2px solid var(--gold)`: '1px solid rgba(255,255,255,.18)',
-                borderRadius:12,
-                cursor:'pointer',
-                boxShadow: i===sel?'0 0 20px rgba(246,196,83,0.6)':'none',
-                transition:'border 0.2s ease, box-shadow 0.2s ease'
-              }} 
-            />
+                backgroundImage:`url(${imgSrc})`,
+                backgroundSize:`${size*100}% ${size*100}%`,
+                backgroundPosition:`${x}% ${y}%`,
+                backgroundRepeat:'no-repeat',
+                border: i===sel
+                  ?`3px solid var(--gold)`
+                  : solved
+                    ? `3px solid rgba(246,196,83,0.8)`
+                    : '2px solid rgba(255,255,255,.25)',
+                borderRadius:8,
+                cursor:solved?'default':'pointer',
+                boxShadow: i===sel
+                  ?'0 0 24px rgba(246,196,83,0.8), 0 4px 12px rgba(0,0,0,0.3)'
+                  : solved
+                    ? '0 0 20px rgba(246,196,83,0.6), 0 8px 24px rgba(246,196,83,0.3)'
+                    : '0 2px 8px rgba(0,0,0,0.3)',
+                position:'relative',
+                overflow:'hidden'
+              }}
+            >
+              {/* Success glow - static, no blinking */}
+              {solved && (
+                <motion.div
+                  initial={{opacity:0}}
+                  animate={{opacity:0.4}}
+                  transition={{
+                    duration:0.5,
+                    ease:'easeOut'
+                  }}
+                  style={{
+                    position:'absolute',
+                    inset:-4,
+                    background:'radial-gradient(circle, rgba(246,196,83,0.3), transparent 70%)',
+                    pointerEvents:'none',
+                    borderRadius:8
+                  }}
+                />
+              )}
+            </motion.div>
           )
         })}
-      </div>
+      </motion.div>
+      
       <div style={{marginTop:12,display:'flex',gap:8,justifyContent:'center'}}>
         <motion.button 
           className="btn" 
-          onClick={()=>setOrder(shuffle(tiles))}
+          onClick={()=>{
+            setOrder(shuffle(tiles))
+            setSolved(false)
+            setParticles([])
+          }}
           whileHover={{scale:1.05}}
           whileTap={{scale:0.95}}
+          disabled={swapping}
+          style={{opacity:swapping?0.5:1}}
         >
           Acak
         </motion.button>
